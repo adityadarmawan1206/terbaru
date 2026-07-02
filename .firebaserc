@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "spmbsmpn6"
+  },
+  "targets": {
+    "spmbsmpn6": {
+      "hosting": {
+        "spmb-site": [
+          "spmbsmpn6"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

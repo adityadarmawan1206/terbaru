@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda | SPMB SMPN 6 Pasar Kemis</title>
+    <style>
+        /* Reset margin & font dasar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Background dengan animasi gradasi bergerak lembut (Kalem & Adem) */
+        body {
+            background: linear-gradient(-45deg, #1e3c72, #2a5298, #203a43, #2c5364, #1f4037, #99f2c8);
+            background-size: 400% 400%;
+            animation: gradientMove 15s ease infinite;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        /* Keyframes untuk animasi pergerakan gradasi background */
+        @keyframes gradientMove {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Kotak konten utama (Glassmorphism effect) */
+        .container {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px 40px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+            text-align: center;
+            max-width: 480px;
+            width: 90%;
+        }
+
+        /* Styling Logo Sekolah */
+        .logo-sekolah {
+            width: 110px;
+            height: auto;
+            margin-bottom: 20px;
+            filter: drop-shadow(0px 8px 12px rgba(0, 0, 0, 0.3)); /* Efek shadow pada logo */
+        }
+
+        /* Styling Judul */
+        .container h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #ffffff;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        /* Keterangan Teks */
+        .container p {
+            font-size: 14.5px;
+            line-height: 1.6;
+            margin-bottom: 35px;
+            color: #e0e6ed;
+            font-weight: 300;
+        }
+
+        /* Container untuk tombol */
+        .menu-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* Styling Tombol Mewah & Modern */
+        .btn {
+            text-decoration: none;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 14px;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                        box-shadow 0.4s ease, 
+                        background 0.3s ease, 
+                        border 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        /* Efek Mengambang & Glowing Shadow pas di-Hover */
+        .btn:hover {
+            transform: translateY(-6px); /* Tombol naik mengambang */
+            background: linear-gradient(135deg, #56ccf2 0%, #2f80ed 100%); /* Warna tombol berubah saat hover */
+            border: 1px solid transparent;
+            box-shadow: 0 15px 30px rgba(47, 128, 237, 0.45); /* Shadow membesar ke bawah */
+        }
+
+        /* Efek klik */
+        .btn:active {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(47, 128, 237, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <img src="https://i.ibb.co.com/DDWWv2sn/unnamed-removebg-preview.png" alt="Logo SMPN 6 Pasar Kemis" class="logo-sekolah">
+        
+        <h1>SPMB SMPN 6 Pasar Kemis</h1>
+        <p>Selamat Datang di Portal Pendaftaran Peserta Didik Baru. Silakan pilih layanan administrasi di bawah ini.</p>
+        
+        <div class="menu-wrapper">
+            <a href="daftar-ulang.html" class="btn">Daftar Ulang Siswa</a>
+            <a href="daftar-peserta.html" class="btn font-weight-bold">Daftar Peserta Didik</a>
+        </div>
+    </div>
+
+</body>
+</html>

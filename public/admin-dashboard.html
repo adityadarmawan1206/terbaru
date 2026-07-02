@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin SPMB | SMPN 6 Pasar Kemis</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f0f2f5; color: #333; padding: 30px 20px; }
+        .container { max-width: 1300px; margin: 0 auto; }
+        
+        .admin-header {
+            background: #111827; color: white; padding: 25px 30px;
+            border-radius: 16px; display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .header-left h1 { font-size: 22px; }
+        .header-left p { color: #9ca3af; font-size: 13px; margin-top: 5px; }
+
+        .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+
+        .status-sistem { display: flex; align-items: center; gap: 15px; background: #1f2937; padding: 10px 20px; border-radius: 12px; }
+        .status-sistem span { font-size: 14px; font-weight: 600; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #10b981; }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        .btn-logout { background: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px; }
+        .btn-logout:hover { background: #dc2626; }
+
+        .top-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 25px; margin-bottom: 30px; }
+        .card { background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .card h3 { font-size: 16px; color: #4b5563; margin-bottom: 15px; border-bottom: 1px solid #f3f4f6; padding-bottom: 10px; }
+        
+        .chart-container { position: relative; height: 220px; width: 100%; }
+        .stat-box { display: flex; justify-content: space-between; padding: 12px; background: #f9fafb; border-radius: 8px; margin-bottom: 10px; font-size: 14px; }
+        .stat-box span:last-child { font-weight: bold; color: #2a5298; }
+
+        .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
+        .tab-btn { padding: 10px 20px; background: none; border: none; font-size: 15px; font-weight: 600; color: #6b7280; cursor: pointer; border-radius: 8px; transition: 0.3s; }
+        .tab-btn:hover { background: #f3f4f6; color: #111827; }
+        .tab-btn.active { background: #2a5298; color: white; }
+        .tab-btn.final-active { background: #10b981; color: white; }
+
+        .table-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 15px; }
+        .btn-download { background: #10b981; color: white; border: none; padding: 12px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn-download:hover { background: #059669; }
+        .btn-download.excel-btn { background: #1f7246; }
+        .btn-download.excel-btn:hover { background: #134e2f; }
+        .search-box { padding: 12px 15px; border-radius: 10px; border: 1px solid #d1d5db; width: 350px; outline: none; }
+
+        .table-responsive { background: white; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+        th { background: #f9fafb; color: #4b5563; padding: 16px; font-weight: 600; border-bottom: 2px solid #e5e7eb; }
+        td { padding: 16px; border-bottom: 1px solid #e5e7eb; color: #1f2937; }
+        tr:hover { background: #f8fafc; }
+
+        .checkbox-verify { width: 18px; height: 18px; cursor: pointer; accent-color: #2a5298; }
+        .status-badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+        .status-true { background: #d1fae5; color: #065f46; }
+        .status-false { background: #fee2e2; color: #991b1b; }
+        .status-neutral { background: #e5e7eb; color: #374151; }
+        .status-final { background: #d1fae5; color: #0f5132; border: 1px solid #badbcc; }
+
+        @media (max-width: 992px) { 
+            .top-grid { grid-template-columns: 1fr; } 
+            .table-actions { flex-direction: column; align-items: stretch; } 
+            .search-box { width: 100%; } 
+            .admin-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+            .header-right { align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="admin-header">
+            <div class="header-left">
+                <h1>Dashboard Administrator SPMB</h1>
+                <p>SMP Negeri 6 Pasar Kemis | Kendali Sistem & Verifikasi Data</p>
+            </div>
+            <div class="header-right">
+                <div class="status-sistem">
+                    <span id="text-status-sistem">Pendaftaran: MEMUAT...</span>
+                    <label class="switch">
+                        <input type="checkbox" id="switch-pendaftaran" onchange="ubahStatusSistem(this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <button id="btn-logout-nav" class="btn-logout">🚪 Keluar / Logout</button>
+            </div>
+        </div>
+
+        <div class="top-grid">
+            <div class="card">
+                <h3>Grafik Berdasarkan Jalur Pendaftaran</h3>
+                <div class="chart-container">
+                    <canvas id="jalurChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Ringkasan Validasi Pendaftar</h3>
+                <div class="stat-box"><span>Total Pendaftar Masuk</span><span id="stat-total">0</span></div>
+                <div class="stat-box"><span>Sudah Diverifikasi (Valid)</span><span id="stat-valid" style="color: #10b981 !important;">0</span></div>
+                <div class="stat-box"><span>Belum Diverifikasi</span><span id="stat-belum" style="color: #ef4444 !important;">0</span></div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn" id="tab-semua_siswa" onclick="gantiMenu('semua_siswa')">📁 Semua Siswa</button>
+            <button class="tab-btn active" id="tab-belum_verifikasi" onclick="gantiMenu('belum_verifikasi')">⏳ Belum Verifikasi</button>
+            <button class="tab-btn" id="tab-sudah_verifikasi" onclick="gantiMenu('sudah_verifikasi')">✅ Sudah Verifikasi</button>
+            <button class="tab-btn" id="tab-siswa_final" onclick="gantiMenu('siswa_final')">🎓 Data Siswa Final</button>
+        </div>
+
+        <div class="table-actions">
+            <input type="text" id="search-admin" class="search-box" onkeyup="cariSiswaAdmin()" placeholder="Cari Nama, NISN, atau Asal Sekolah...">
+            <button id="btn-export-sistem" class="btn-download" onclick="prosesUnduhData()">
+                💾 Download Rekapitulasi Data (Excel)
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table id="table-admin">
+                <thead>
+                    <tr>
+                        <th style="width: 5%">No</th>
+                        <th style="width: 20%">No. Registrasi / NISN</th>
+                        <th style="width: 35%">Nama Lengkap</th>
+                        <th style="width: 25%">Asal Sekolah</th>
+                        <th style="width: 15%">Status</th>
+                        <th style="width: 10%; text-align: center;" id="th-aksi-centang">Centang Valid</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-admin">
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 30px; color: #888;">Sedang menghubungkan ke satelit Firestore...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyC6TJF4f1x7POucn5ZfxW33MHd2aEmqE5c",
+            authDomain: "spmbsmpn6.firebaseapp.com",
+            projectId: "spmbsmpn6",
+            storageBucket: "spmbsmpn6.firebasestorage.app",
+            messagingSenderId: "787121945435",
+            appId: "1:787121945435:web:689fe110b490f029e8787e",
+            measurementId: "G-Y9D1M0KNVK"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let dataSemuaSiswa = [];
+        let dataPendaftar = [];
+        let dataTampilSaatIni = []; 
+        let menuAktif = 'belum_verifikasi'; 
+        let chartInstance = null;
+
+        // 1. KONTROL BUKA/TUTUP PENDAFTARAN
+        db.collection("sistem").doc("pengaturan").onSnapshot((doc) => {
+            const statusTxt = document.getElementById("text-status-sistem");
+            const toggle = document.getElementById("switch-pendaftaran");
+            if (doc.exists && doc.data().pendaftaran_buka === true) {
+                statusTxt.innerText = "Pendaftaran: DIBUKA 🟢";
+                toggle.checked = true;
+            } else {
+                statusTxt.innerText = "Pendaftaran: DITUTUP 🔴";
+                toggle.checked = false;
+            }
+        });
+
+        function ubahStatusSistem(isBuka) {
+            db.collection("sistem").doc("pengaturan").set({ pendaftaran_buka: isBuka }, { merge: true })
+            .then(() => alert("Status pendaftaran berhasil diubah!"))
+            .catch(err => alert("Gagal ubah status: " + err));
+        }
+
+        // 2. MASTER DATA "semua_siswa"
+        db.collection("semua_siswa").onSnapshot((snapshot) => {
+            dataSemuaSiswa = [];
+            snapshot.forEach((doc) => {
+                let siswa = doc.data();
+                siswa.id = doc.id;
+                dataSemuaSiswa.push(siswa);
+            });
+            if (menuAktif === 'semua_siswa') renderTabel();
+        });
+
+        // 3. DATABASE "pendaftar"
+        db.collection("pendaftar").onSnapshot((snapshot) => {
+            dataPendaftar = [];
+            let total = snapshot.size;
+            let valid = 0;
+            let belum = 0;
+            let hitungJalur = { "Zonasi / Domisili": 0, "Afirmasi": 0, "Prestasi": 0, "Mutasi": 0 };
+
+            snapshot.forEach((doc) => {
+                let siswa = doc.data();
+                siswa.id = doc.id; 
+                dataPendaftar.push(siswa);
+
+                if (siswa.status_daftar_ulang === true) valid++; else belum++;
+                
+                let jalur = siswa.jalur_pendaftaran || "Lainnya";
+                if (hitungJalur[jalur] !== undefined) {
+                    hitungJalur[jalur]++;
+                } else if (jalur.toLowerCase().includes('domisili') || jalur.toLowerCase().includes('zonasi')) {
+                    hitungJalur["Zonasi / Domisili"]++;
+                }
+            });
+
+            updateDashboardStats(total, valid, belum);
+            renderGrafik(hitungJalur);
+
+            if (menuAktif !== 'semua_siswa') renderTabel();
+        });
+
+        // GANTI MENU
+        function gantiMenu(menu) {
+            menuAktif = menu;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.remove('final-active');
+            });
+            
+            const btnDownload = document.getElementById("btn-export-sistem");
+            
+            if (menu === 'siswa_final') {
+                document.getElementById('tab-' + menu).classList.add('final-active');
+                btnDownload.innerText = "🟢 Download Data Lengkap Siswa Final (Excel)";
+                btnDownload.className = "btn-download excel-btn";
+            } else {
+                document.getElementById('tab-' + menu).classList.add('active');
+                btnDownload.innerText = "💾 Download Rekapitulasi Data (Excel)";
+                btnDownload.className = "btn-download";
+            }
+            renderTabel();
+        }
+
+        // RENDER TABEL HTML
+        function renderTabel() {
+            const tbody = document.getElementById("tbody-admin");
+            tbody.innerHTML = "";
+            dataTampilSaatIni = []; 
+
+            if (menuAktif === 'semua_siswa') {
+                dataTampilSaatIni = [...dataSemuaSiswa];
+            } else if (menuAktif === 'belum_verifikasi') {
+                dataTampilSaatIni = dataPendaftar.filter(s => !s.status_daftar_ulang);
+                dataTampilSaatIni.sort((a,b) => (b.waktu_pendaftaran?.seconds || 0) - (a.waktu_pendaftaran?.seconds || 0));
+            } else if (menuAktif === 'sudah_verifikasi') {
+                dataTampilSaatIni = dataPendaftar.filter(s => s.status_daftar_ulang);
+            } else if (menuAktif === 'siswa_final') {
+                dataTampilSaatIni = dataPendaftar.filter(s => s.status_daftar_ulang === true);
+                dataTampilSaatIni.sort((a, b) => {
+                    let dataSiswaA = a.data_siswa || {};
+                    let dataSiswaB = b.data_siswa || {};
+                    let namaA = (dataSiswaA.nama || a.nama_siswa || "").toUpperCase();
+                    let namaB = (dataSiswaB.nama || b.nama_siswa || "").toUpperCase();
+                    return namaA.localeCompare(namaB);
+                });
+            }
+
+            if (dataTampilSaatIni.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 20px; color: #888;">Tidak ada data di menu ini.</td></tr>`;
+                return;
+            }
+
+            let nomor = 1;
+            dataTampilSaatIni.forEach((siswa) => {
+                let isPendaftar = (menuAktif !== 'semua_siswa' && menuAktif !== 'siswa_final');
+                
+                let dataSiswa = siswa.data_siswa || {};
+                let namaTampil = dataSiswa.nama || siswa.nama_murid || siswa.nama_siswa || '-';
+                let asalSekolahTampil = siswa.asal_sd || siswa.sekolah_asal || '-';
+                let noRegistrasiTampil = siswa.nomor_registrasi || dataSiswa.nisn || siswa.nisn || '-';
+
+                if (menuAktif === 'siswa_final') {
+                    namaTampil = namaTampil.toUpperCase();
+                    asalSekolahTampil = asalSekolahTampil.toUpperCase();
+                }
+
+                let txtStatus = "Data Master";
+                let classStatus = "status-neutral";
+                
+                if (menuAktif === 'siswa_final') {
+                    txtStatus = "FINAL (LOLOS)";
+                    classStatus = "status-final";
+                } else if (menuAktif !== 'semua_siswa') {
+                    txtStatus = siswa.status_daftar_ulang ? "Terverifikasi" : "Belum Valid";
+                    classStatus = siswa.status_daftar_ulang ? "status-true" : "status-false";
+                }
+
+                let htmlCheckbox = `-`;
+                if (isPendaftar) {
+                    let isChecked = siswa.status_daftar_ulang ? "checked" : "";
+                    htmlCheckbox = `<input type="checkbox" class="checkbox-verify" ${isChecked} onchange="toggleCentangDaftarUlang('${siswa.id}', this.checked)">`;
+                }
+
+                const row = `
+                    <tr>
+                        <td>${nomor++}</td>
+                        <td style="font-weight:600; color:#2a5298;">${noRegistrasiTampil}</td>
+                        <td style="text-transform:uppercase; font-weight:600;">${namaTampil}</td>
+                        <td>${asalSekolahTampil}</td>
+                        <td><span class="status-badge ${classStatus}">${txtStatus}</span></td>
+                        <td style="text-align:center;">${htmlCheckbox}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function updateDashboardStats(total, valid, belum) {
+            document.getElementById("stat-total").innerText = total;
+            document.getElementById("stat-valid").innerText = valid;
+            document.getElementById("stat-belum").innerText = belum;
+        }
+
+        function toggleCentangDaftarUlang(docId, isChecked) {
+            db.collection("pendaftar").doc(docId).update({
+                status_daftar_ulang: isChecked
+            }).catch(err => {
+                alert("Gagal merubah status verifikasi: " + err);
+            });
+        }
+
+        function renderGrafik(dataJalur) {
+            const ctx = document.getElementById('jalurChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy(); 
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Zonasi/Domisili', 'Afirmasi', 'Prestasi', 'Mutasi'],
+                    datasets: [{
+                        label: 'Jumlah Siswa',
+                        data: [dataJalur['Zonasi / Domisili'] || 0, dataJalur['Afirmasi'] || 0, dataJalur['Prestasi'] || 0, dataJalur['Mutasi'] || 0],
+                        backgroundColor: ['#3b82f6', '#ef4444', '#10b981', '#f59e0b'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function prosesUnduhData() {
+            if (dataTampilSaatIni.length === 0) {
+                alert("Tidak ada data yang bisa diunduh saat ini bro!");
+                return;
+            }
+            exportKeExcelAsli();
+        }
+
+        // ===============================================
+        // MAPPING SUPER LENGKAP SEMUA DATA UNTUK EXCEL
+        // ===============================================
+        function exportKeExcelAsli() {
+            let headers = [
+                "NO", "NO REGISTRASI", "NISN", "NIK SISWA", "NO KK", "NAMA LENGKAP", "JENIS KELAMIN", 
+                "TTL (TEMPAT TANGGAL LAHIR)", "ASAL SEKOLAH", "JALUR PENDAFTARAN", "NO WHATSAPP SISWA", 
+                "MEDSOS SISWA", "BERAT BADAN (KG)", "TINGGI BADAN (CM)", "CITA-CITA", "HOBI", 
+                "RIWAYAT PENYAKIT", "KET PENYAKIT", "UKURAN BAJU", "ALAMAT ORTU", 
+                "NAMA AYAH", "STATUS AYAH", "NO TELP AYAH", "MEDSOS AYAH", 
+                "NAMA IBU", "STATUS IBU", "NO TELP IBU", "MEDSOS IBU", 
+                "NAMA WALI/TIRI", "NO TELP WALI", "MEDSOS WALI", 
+                "ALAMAT TINGGAL", "STATUS TINGGAL", "KET TINGGAL", "NAMA RT/PEMILIK", "NO TELP RT", 
+                "NAMA KONTAK DARURAT", "NO TELP DARURAT", "STATUS SELEKSI"
+            ];
+            
+            let rowsExcel = [headers];
+
+            dataTampilSaatIni.forEach((s, index) => {
+                let dSiswa = s.data_siswa || {};
+                let dAyah = s.data_ayah || {};
+                let dIbu = s.data_ibu || {};
+                let dTiri = s.data_tiri || {};
+                let dTinggal = s.data_tinggal || {};
+                let dDarurat = s.data_darurat || {};
+                
+                let statusSeleksi = s.status_daftar_ulang ? "DITERIMA (FINAL)" : "BELUM VERIFIKASI";
+                if (menuAktif === 'semua_siswa') statusSeleksi = "DATA MASTER";
+
+                rowsExcel.push([
+                    index + 1,
+                    s.nomor_registrasi || "-",
+                    dSiswa.nisn || s.nisn || "-",
+                    dSiswa.nik || s.nik_siswa || "-",
+                    dSiswa.no_kk || "-",
+                    (dSiswa.nama || s.nama_siswa || s.nama_murid || "-").toUpperCase(),
+                    (dSiswa.jk || s.jenis_kelamin || "-").toUpperCase(),
+                    (dSiswa.ttl || "-").toUpperCase(),
+                    (s.asal_sd || s.sekolah_asal || "-").toUpperCase(),
+                    (s.jalur_pendaftaran || "-").toUpperCase(),
+                    dSiswa.tlp || s.nomor_whatsapp || "-",
+                    dSiswa.medsos || "-",
+                    dSiswa.bb || "-",
+                    dSiswa.tb || "-",
+                    (dSiswa.cita_cita || "-").toUpperCase(),
+                    (dSiswa.hobi || "-").toUpperCase(),
+                    (dSiswa.penyakit || "-").toUpperCase(),
+                    dSiswa.ket_penyakit || "-",
+                    s.ukuran_baju || "-",
+                    (s.alamat_ortu || "-").toUpperCase(),
+                    (dAyah.nama || "-").toUpperCase(),
+                    dAyah.status || "-",
+                    dAyah.tlp || "-",
+                    dAyah.medsos || "-",
+                    (dIbu.nama || "-").toUpperCase(),
+                    dIbu.status || "-",
+                    dIbu.tlp || "-",
+                    dIbu.medsos || "-",
+                    (dTiri.nama || "-").toUpperCase(),
+                    dTiri.tlp || "-",
+                    dTiri.medsos || "-",
+                    (dTinggal.alamat || "-").toUpperCase(),
+                    dTinggal.status_tinggal || "-",
+                    dTinggal.keterangan_tinggal || "-",
+                    (dTinggal.nama_rt || "-").toUpperCase(),
+                    dTinggal.tlp_rt || "-",
+                    (dDarurat.nama_saudara || "-").toUpperCase(),
+                    dDarurat.tlp_saudara || "-",
+                    statusSeleksi
+                ]);
+            });
+
+            let wb = XLSX.utils.book_new();
+            let ws = XLSX.utils.aoa_to_sheet(rowsExcel);
+            
+            let colsWidth = rowsExcel[0].map((_, colIdx) => {
+                let maxLen = rowsExcel.reduce((max, row) => Math.max(max, row[colIdx] ? row[colIdx].toString().length : 0), 10);
+                return { wch: maxLen + 2 };
+            });
+            ws['!cols'] = colsWidth;
+
+            XLSX.utils.book_append_sheet(wb, ws, "Rekap Data Siswa");
+            
+            let namaFile = menuAktif === 'siswa_final' ? 'REKAP_DATA_SISWA_FINAL.xlsx' : `REKAP_DATA_${menuAktif.toUpperCase()}.xlsx`;
+            XLSX.writeFile(wb, namaFile);
+        }
+
+        function cariSiswaAdmin() {
+            let input = document.getElementById("search-admin").value.toUpperCase();
+            let tr = document.getElementById("table-admin").getElementsByTagName("tr");
+
+            for (let i = 1; i < tr.length; i++) {
+                let tdReg = tr[i].getElementsByTagName("td")[1];
+                let tdNama = tr[i].getElementsByTagName("td")[2];
+                let tdSD = tr[i].getElementsByTagName("td")[3]; 
+                
+                if (tdReg || tdNama || tdSD) {
+                    let txtReg = tdReg.textContent || tdReg.innerText;
+                    let txtNama = tdNama.textContent || tdNama.innerText;
+                    let txtSD = tdSD.textContent || tdSD.innerText;
+                    
+                    if (txtReg.toUpperCase().indexOf(input) > -1 || txtNama.toUpperCase().indexOf(input) > -1 || txtSD.toUpperCase().indexOf(input) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const firebaseConfigAuth = {
+            apiKey: "AIzaSyC6TJF4f1x7POucn5ZfxW33MHd2aEmqE5c",
+            authDomain: "spmbsmpn6.firebaseapp.com",
+            projectId: "spmbsmpn6",
+            storageBucket: "spmbsmpn6.firebasestorage.app",
+            messagingSenderId: "787121945435",
+            appId: "1:787121945435:web:689fe110b490f029e8787e",
+            measurementId: "G-Y9D1M0KNVK"
+        };
+
+        const appAuth = initializeApp(firebaseConfigAuth);
+        const auth = getAuth(appAuth);
+
+        // Cek Login Saat Ini
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                alert("Akses ditolak! Silakan login terlebih dahulu bro.");
+                window.location.href = "login.html"; // Pastikan nama file login sesuai
+            }
+        });
+
+        // Eksekusi Tombol Logout
+        document.getElementById("btn-logout-nav").addEventListener("click", () => {
+            if (confirm("Yakin mau keluar dari dashboard bro?")) {
+                signOut(auth).then(() => {
+                    // Berhasil logout otomatis akan ke-trigger di onAuthStateChanged atas
+                    window.location.href = "login.html";
+                }).catch((error) => {
+                    alert("Gagal logout: " + error.message);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

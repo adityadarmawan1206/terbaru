@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Peserta Didik Daftar Ulang | SMPN 6 Pasar Kemis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            color: #333333;
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header Dashboard */
+        .dashboard-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header-title p {
+            font-size: 14px;
+            color: #e0e6ed;
+        }
+
+        /* Card Total Siswa */
+        .counter-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .counter-card .num {
+            font-size: 32px;
+            font-weight: bold;
+            color: #99f2c8;
+        }
+
+        .counter-card .label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Kontrol: Pencarian & Navigasi */
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #ced4da;
+            outline: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .search-box input:focus {
+            border-color: #2a5298;
+            box-shadow: 0 0 8px rgba(42, 82, 152, 0.2);
+        }
+
+        .btn-back {
+            padding: 12px 20px;
+            background: #ffffff;
+            color: #2a5298;
+            border: 1px solid #2a5298;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-back:hover {
+            background: #2a5298;
+            color: white;
+        }
+
+        /* Tabel Data */
+        .table-responsive {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            overflow-x: auto;
+            border: 1px solid #e9ecef;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #495057;
+            padding: 16px;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #dee2e6;
+            color: #4f5660;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: #f8fafd;
+        }
+
+        /* Badge Jalur */
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-domisili { background: #e3f2fd; color: #0d47a1; }
+        .badge-afirmasi { background: #fbe9e7; color: #d84315; }
+        .badge-prestasi { background: #e8f5e9; color: #1b5e20; }
+        .badge-mutasi { background: #fff3e0; color: #e65100; }
+
+        .btn-detail {
+            background: #2a5298;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-detail:hover {
+            background: #1e3c72;
+        }
+
+        .loading-text, .empty-text {
+            text-align: center;
+            padding: 40px;
+            font-size: 16px;
+            color: #777;
+        }
+
+        /* --- STYLING MODAL POPUP DETAIL --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 650px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px; right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #aaa;
+        }
+        .close-modal:hover { color: #333; }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #1e3c72;
+            border-bottom: 2px solid #2a5298;
+            padding-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-group h4 {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 2px;
+        }
+
+        .detail-group p {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        .full-row { grid-column: span 2; }
+
+        @media (max-width: 768px) {
+            .dashboard-header { flex-direction: column; text-align: center; }
+            .controls-row { flex-direction: column; align-items: stretch; }
+            .search-box { max-width: 100%; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .full-row { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <div class="header-title">
+                <h1>Daftar Peserta Didik Daftar Ulang</h1>
+                <p>SPMB SMP Negeri 6 Pasar Kemis</p>
+            </div>
+            <div class="counter-card">
+                <div class="num" id="total-siswa">0</div>
+                <div class="label">Siswa Terverifikasi</div>
+            </div>
+        </div>
+
+        <div class="controls-row">
+            <div class="search-box">
+                <input type="text" id="search-input" onkeyup="filterSiswa()" placeholder="Cari Nama Siswa atau No. Registrasi...">
+            </div>
+            <a href="index.html" class="btn-back">← Kembali ke Beranda</a>
+        </div>
+
+        <div class="table-responsive">
+            <table id="siswa-table">
+                <thead>
+                    <tr>
+                        <th style="width: 5%">No</th>
+                        <th style="width: 18%">No. Registrasi</th>
+                        <th style="width: 27%">Nama Lengkap</th>
+                        <th style="width: 10%">JK</th>
+                        <th style="width: 15%">Jalur</th>
+                        <th style="width: 15%">Asal SD</th>
+                        <th style="width: 10%">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <tr>
+                        <td colspan="7" class="loading-text">Sedang memuat data siswa dari server...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="detail-modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="tutupModal()">&times;</span>
+            <h2 id="m-nama">Detail Biodata Siswa</h2>
+            
+            <div class="detail-grid">
+                <div class="detail-group">
+                    <h4>Nomor Registrasi</h4>
+                    <p id="m-reg">-</p>
+                </div>
+                <div class="detail-group">
+                    <h4>Jalur Pendaftaran</h4>
+                    <p id="m-jalur">-</p>
+                </div>
+                <div class="detail-group">
+                    <h4>NISN</h4>
+                    <p id="m-nisn">-</p>
+                </div>
+                <div class="detail-group">
+                    <h4>NIK Siswa</h4>
+                    <p id="m-nik">-</p>
+                </div>
+                <div class="detail-group">
+                    <h4>Tempat, Tanggal Lahir</h4>
+                    <p id="m-ttl">-</p>
+                </div>
+                <div class="detail-group">
+                    <h4>Jenis Kelamin</h4>
+                    <p id="m-jk">-</p>
+                </div>
+                <div class="detail-group">
+                    <h4>Asal SD</h4>
+                    <p id="m-sd">-</p>
+                </div>
+                <div class="detail-group">
+                    <h4>Ukuran Baju</h4>
+                    <p id="m-baju" style="color: #2a5298; font-weight: bold;">-</p>
+                </div>
+                <div class="detail-group">
+                    <h4>No. KK</h4>
+                    <p id="m-kk">-</p>
+                </div>
+                <div class="detail-group">
+                    <h4>No. WhatsApp</h4>
+                    <p id="m-wa">-</p>
+                </div>
+                <div class="detail-group full-row">
+                    <h4>Alamat Rumah</h4>
+                    <p id="m-alamat">-</p>
+                </div>
+
+                <div class="detail-group" style="margin-top: 10px; border-top: 1px solid #eee; padding-top: 10px;">
+                    <h4>Nama Ayah</h4>
+                    <p id="m-ayah">-</p>
+                </div>
+                <div class="detail-group" style="margin-top: 10px; border-top: 1px solid #eee; padding-top: 10px;">
+                    <h4>Pekerjaan / Gaji Ayah</h4>
+                    <p id="m-kerja-ayah">-</p>
+                </div>
+                <div class="detail-group" style="padding-top: 5px;">
+                    <h4>Nama Ibu</h4>
+                    <p id="m-ibu">-</p>
+                </div>
+                <div class="detail-group" style="padding-top: 5px;">
+                    <h4>Pekerjaan / Gaji Ibu</h4>
+                    <p id="m-kerja-ibu">-</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // --- KONFIGURASI DATABASE FIREBASE ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyC6TJF4f1x7POucn5ZfxW33MHd2aEmqE5c",
+            authDomain: "spmbsmpn6.firebaseapp.com",
+            projectId: "spmbsmpn6",
+            storageBucket: "spmbsmpn6.firebasestorage.app",
+            messagingSenderId: "787121945435",
+            appId: "1:787121945435:web:689fe110b490f029e8787e",
+            measurementId: "G-Y9D1M0KNVK"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let dataSemuaSiswa = []; // Tempat nampung data sementara buat fitur pencarian
+
+        // Ambil data otomatis secara Real-Time dari Firestore
+        db.collection("pendaftar").orderBy("waktu_pendaftaran", "desc")
+            .onSnapshot((querySnapshot) => {
+                const tableBody = document.getElementById("table-body");
+                const totalCounter = document.getElementById("total-siswa");
+                
+                tableBody.innerHTML = "";
+                dataSemuaSiswa = [];
+                
+                let totalSiswaValid = 0; 
+
+                if (querySnapshot.empty) {
+                    tableBody.innerHTML = `<tr><td colspan="7" class="empty-text">Belum ada data pendaftar sama sekali.</td></tr>`;
+                    totalCounter.innerText = "0";
+                    return;
+                }
+
+                let nomor = 1;
+
+                querySnapshot.forEach((doc) => {
+                    const docData = doc.data();
+                    
+                    // --- 1. CEK STATUS VERIFIKASI (Sesuaikan dengan field asli di Firestore lu) ---
+                    // Mengantisipasi kalau nilainya boolean true ATAU string "true"
+                    const isVerified = docData.status_daftar_ulang === true || docData.status_daftar_ulang === "true";
+                    
+                    if (!isVerified) {
+                        return; // Lewati siswa yang belum diverifikasi admin
+                    }
+
+                    // --- 2. PEMETAAN DATA (Mapping Nested Object dari Firestore) ---
+                    const subSiswa = docData.data_siswa || {};
+                    const subTinggal = docData.data_tinggal || {};
+
+                    const siswa = {
+                        id: doc.id,
+                        nomor_registrasi: docData.nomor_registrasi || "-",
+                        jalur_pendaftaran: docData.jalur_pendaftaran || "-",
+                        
+                        // Cari di dalam sub-objek data_siswa dulu, kalau gak ada baru cari di root luar
+                        nama_siswa: subSiswa.nama_lengkap || subSiswa.nama_siswa || docData.nama_siswa || "-",
+                        jenis_kelamin: subSiswa.jenis_kelamin || docData.jenis_kelamin || "-",
+                        asal_sd: subSiswa.asal_sekolah || subSiswa.sekolah_asal || docData.asal_sd || "-",
+                        nisn: subSiswa.nisn || docData.nisn || "-",
+                        nik_siswa: subSiswa.nik || docData.nik_siswa || "-",
+                        
+                        // Tangani Tempat & Tanggal Lahir bergaya objek/string
+                        ttl_siswa: (subSiswa.tempat_lahir && subSiswa.tanggal_lahir) 
+                                    ? `${subSiswa.tempat_lahir}, ${subSiswa.tanggal_lahir}` 
+                                    : (docData.ttl_siswa || "-"),
+                                    
+                        ukuran_baju: subSiswa.ukuran_baju || docData.ukuran_baju || "-",
+                        
+                        // Data Alamat & Kontak (Sub-objek data_tinggal)
+                        nomor_kk: subTinggal.no_kk || docData.nomor_kk || "-",
+                        nomor_whatsapp: subTinggal.no_hp || docData.nomor_whatsapp || "-",
+                        alamat_lengkap: subTinggal.alamat_lengkap || subTinggal.alamat || docData.alamat_lengkap || "-",
+                        
+                        // Data Orang Tua (Langsung panggil object map)
+                        data_ayah: docData.data_ayah || {},
+                        data_ibu: docData.data_ibu || {}
+                    };
+
+                    // Simpan ke array local buat pencarian nanti
+                    totalSiswaValid++;
+                    dataSemuaSiswa.push(siswa);
+
+                    // Atur warna badge jalur pendaftaran
+                    let jalurClass = "badge-domisili";
+                    const jalur = siswa.jalur_pendaftaran.toLowerCase();
+                    if (jalur.includes("afirmasi")) jalurClass = "badge-afirmasi";
+                    if (jalur.includes("prestasi")) jalurClass = "badge-prestasi";
+                    if (jalur.includes("mutasi")) jalurClass = "badge-mutasi";
+
+                    const row = `
+                        <tr>
+                            <td>${nomor++}</td>
+                            <td style="font-weight: 600; color: #2a5298;">${siswa.nomor_registrasi}</td>
+                            <td style="font-weight: 600; text-transform: uppercase;">${siswa.nama_siswa}</td>
+                            <td>${siswa.jenis_kelamin}</td>
+                            <td><span class="badge ${jalurClass}">${siswa.jalur_pendaftaran}</span></td>
+                            <td>${siswa.asal_sd}</td>
+                            <td><button class="btn-detail" onclick="bukaDetail('${siswa.id}')">Lihat Detail</button></td>
+                        </tr>
+                    `;
+                    tableBody.innerHTML += row;
+                });
+
+                // Update angka counter di dashboard UI
+                totalCounter.innerText = totalSiswaValid;
+
+                if (totalSiswaValid === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="7" class="empty-text">Belum ada peserta yang diverifikasi oleh Admin.</td></tr>`;
+                }
+
+            }, (error) => {
+                console.error("Error ambil data: ", error);
+                document.getElementById("table-body").innerHTML = `<tr><td colspan="7" class="empty-text" style="color:red;">Gagal memuat data! Periksa aturan Firestore Rules lu bro.</td></tr>`;
+            });
+
+        // Fungsi Buka Popup Modal Detail Siswa
+        function bukaDetail(docId) {
+            const siswa = dataSemuaSiswa.find(s => s.id === docId);
+            if (!siswa) return;
+
+            document.getElementById("m-nama").innerText = siswa.nama_siswa.toUpperCase();
+            document.getElementById("m-reg").innerText = siswa.nomor_registrasi;
+            document.getElementById("m-jalur").innerText = siswa.jalur_pendaftaran;
+            document.getElementById("m-nisn").innerText = siswa.nisn;
+            document.getElementById("m-nik").innerText = siswa.nik_siswa;
+            document.getElementById("m-ttl").innerText = siswa.ttl_siswa;
+            document.getElementById("m-jk").innerText = siswa.jenis_kelamin;
+            document.getElementById("m-sd").innerText = siswa.asal_sd;
+            document.getElementById("m-baju").innerText = siswa.ukuran_baju;
+            document.getElementById("m-kk").innerText = siswa.nomor_kk;
+            document.getElementById("m-wa").innerText = siswa.nomor_whatsapp;
+            document.getElementById("m-alamat").innerText = siswa.alamat_lengkap;
+
+            // Detail Orang Tua (dengan fallback string kosong jika undefined)
+            const namaAyah = siswa.data_ayah?.nama || "-";
+            const kerjaAyah = siswa.data_ayah?.pekerjaan || "-";
+            const gajiAyah = siswa.data_ayah?.penghasilan || "-";
+            
+            const namaIbu = siswa.data_ibu?.nama || "-";
+            const kerjaIbu = siswa.data_ibu?.pekerjaan || "-";
+            const gajiIbu = siswa.data_ibu?.penghasilan || "-";
+
+            document.getElementById("m-ayah").innerText = namaAyah;
+            document.getElementById("m-kerja-ayah").innerText = `${kerjaAyah} (${gajiAyah})`;
+            document.getElementById("m-ibu").innerText = namaIbu;
+            document.getElementById("m-kerja-ibu").innerText = `${kerjaIbu} (${gajiIbu})`;
+
+            document.getElementById("detail-modal").style.display = "flex";
+        }
+
+        function tutupModal() {
+            document.getElementById("detail-modal").style.display = "none";
+        }
+
+        // Tutup modal kalau klik area luar kotak putih modal
+        window.onclick = function(event) {
+            const modal = document.getElementById("detail-modal");
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        // Fungsi Real-time Pencarian (Filter Client-side)
+        function filterSiswa() {
+            const input = document.getElementById("search-input").value.toUpperCase();
+            const table = document.getElementById("siswa-table");
+            const tr = table.getElementsByTagName("tr");
+
+            for (let i = 1; i < tr.length; i++) {
+                let tdNama = tr[i].getElementsByTagName("td")[2];
+                let tdReg = tr[i].getElementsByTagName("td")[1];
+                
+                if (tdNama || tdReg) {
+                    let txtNama = tdNama.textContent || tdNama.innerText;
+                    let txtReg = tdReg.textContent || tdReg.innerText;
+                    
+                    if (txtNama.toUpperCase().indexOf(input) > -1 || txtReg.toUpperCase().indexOf(input) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

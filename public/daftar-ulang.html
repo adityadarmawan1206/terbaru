@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulir Daftar Ulang | SMPN 6 Pasar Kemis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* TEMA TERANG & SMOOTH */
+        body {
+            background: linear-gradient(-45deg, #f3f4f6, #e5e7eb, #dbeafe, #f1f5f9);
+            background-size: 400% 400%;
+            animation: gradientMove 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #334155;
+            padding: 40px 20px;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-sekolah {
+            width: 90px;
+            height: auto;
+            margin-bottom: 15px;
+            filter: drop-shadow(0px 6px 10px rgba(0, 0, 0, 0.15));
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #1e293b;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .header-section p {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .section-title {
+            font-size: 16px;
+            color: #2563eb;
+            font-weight: bold;
+            margin: 30px 0 15px 0;
+            padding-bottom: 5px;
+            border-bottom: 2px solid rgba(37, 99, 235, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            color: #334155;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            background: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.15);
+        }
+
+        select option {
+            background: #ffffff;
+            color: #334155;
+        }
+
+        textarea {
+            resize: none;
+            height: 80px;
+        }
+
+        .btn-container {
+            margin-top: 35px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border: none;
+            color: white;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-submit:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-back {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-3px);
+            background: #e2e8f0;
+        }
+
+        /* --- STYLING BUKTI PENDAFTARAN --- */
+        #bukti-container {
+            display: none;
+            background: #ffffff;
+            color: #333333;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        #bukti-container .section-title {
+            color: #2f80ed;
+            border-bottom: 2px solid #2f80ed;
+            margin-top: 20px;
+        }
+
+        .bukti-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            border-bottom: 3px double #ccc;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .bukti-header-text h2 {
+            font-size: 20px;
+            color: #111;
+        }
+
+        .nomor-registrasi {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border: 1px dashed #3b82f6;
+            color: #2563eb;
+        }
+
+        .table-bukti {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .table-bukti td {
+            padding: 6px 10px;
+            font-size: 13px;
+            vertical-align: top;
+        }
+
+        .table-bukti td:first-child {
+            width: 35%;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .table-bukti td:nth-child(2) {
+            width: 3%;
+        }
+
+        .btn-print {
+            background: #10b981;
+            color: white;
+            border: none;
+            margin-top: 20px;
+        }
+
+        .btn-print:hover {
+            background: #059669;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+            .btn-container { flex-direction: column; }
+        }
+
+        @media print {
+            body { background: none; color: #000; padding: 0; }
+            .container, #form-pendaftaran, .btn-container, .btn-print, .btn-back { display: none !important; }
+            #bukti-container { display: block !important; box-shadow: none; padding: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="form-container">
+        <div class="header-section">
+            <img src="https://i.ibb.co.com/DDWWv2sn/unnamed-removebg-preview.png" alt="Logo Sekolah" class="logo-sekolah">
+            <h1>Formulir Daftar Ulang Siswa</h1>
+            <p>SPMB SMP Negeri 6 Pasar Kemis</p>
+        </div>
+
+        <div id="cek-nisn-container" style="text-align: center; margin-bottom: 20px; background: #f8fafc; padding: 30px; border-radius: 15px; border: 1px dashed #cbd5e1;">
+            <div class="section-title" style="margin-top: 0; border: none; font-size: 18px;">Autentikasi Data Siswa</div>
+            <p style="font-size: 14px; color: #64748b; margin-bottom: 20px;">Silakan masukkan NISN siswa untuk mengisi data secara otomatis.</p>
+            
+            <div class="form-group" style="max-width: 300px; margin: 0 auto 20px auto;">
+                <input type="number" id="input_cek_nisn" placeholder="Masukkan 10 Digit NISN" style="text-align: center; font-weight: bold; letter-spacing: 2px;">
+            </div>
+            
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button type="button" class="btn btn-submit" id="btn-cek-nisn" onclick="cekDataSiswa()" style="padding: 12px 25px; flex: none;">Cari Data</button>
+                <button type="button" class="btn btn-back" onclick="lanjutManual()" style="padding: 12px 25px; flex: none;">Isi Manual</button>
+            </div>
+        </div>
+
+        <form id="form-pendaftaran" onsubmit="prosesPendaftaran(event)" style="display: none;">
+            
+            <div class="section-title">1. Informasi Pendaftaran</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Jalur Pendaftaran</label>
+                    <select id="jalur" required>
+                        <option value="">-- Pilih Jalur --</option>
+                        <option value="Domisili">Domisili (Zonasi)</option>
+                        <option value="Afirmasi">Afirmasi</option>
+                        <option value="Prestasi">Prestasi</option>
+                        <option value="Mutasi">Mutasi (Perpindahan Orang Tua)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Asal Sekolah SD</label>
+                    <input type="text" id="asal_sd" placeholder="Contoh: SDN 1 Pasarkemis" required>
+                </div>
+            </div>
+
+            <div class="section-title">2. Biodata Siswa</div>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label>Nama Lengkap Siswa</label>
+                    <input type="text" id="nama_siswa" placeholder="Masukkan nama sesuai ijazah" required>
+                </div>
+                <div class="form-group">
+                    <label>Jenis Kelamin</label>
+                    <select id="jk" required>
+                        <option value="">-- Pilih Jenis Kelamin --</option>
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nomor Kartu Keluarga (KK)</label>
+                    <input type="number" id="no_kk" placeholder="16 Digit Nomor KK" required>
+                </div>
+                <div class="form-group">
+                    <label>NISN Siswa</label>
+                    <input type="number" id="nisn" placeholder="10 Digit NISN" required>
+                </div>
+                <div class="form-group">
+                    <label>NIK Siswa</label>
+                    <input type="number" id="nik_siswa" placeholder="16 Digit NIK Siswa" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Tempat Lahir</label>
+                    <input type="text" id="tempat_lahir" placeholder="Kota/Kabupaten" required>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal Lahir</label>
+                    <input type="date" id="tanggal_lahir" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Berat Badan (kg)</label>
+                    <input type="number" id="berat" placeholder="Contoh: 45" required>
+                </div>
+                <div class="form-group">
+                    <label>Tinggi Badan (cm)</label>
+                    <input type="number" id="tinggi" placeholder="Contoh: 155" required>
+                </div>
+                <div class="form-group">
+                    <label>Cita-cita</label>
+                    <input type="text" id="cita_cita" placeholder="Contoh: Dokter, Programmer" required>
+                </div>
+                <div class="form-group">
+                    <label>Hobi</label>
+                    <input type="text" id="hobi" placeholder="Contoh: Membaca, Sepakbola" required>
+                </div>
+                <div class="form-group">
+                    <label>Nomor Telp / WhatsApp Murid</label>
+                    <input type="tel" id="no_tlp_siswa" placeholder="Contoh: 081234567xxx">
+                </div>
+                <div class="form-group">
+                    <label>Medsos Murid (IG/FB/Tiktok dll)</label>
+                    <input type="text" id="medsos_siswa" placeholder="Cth: IG @nama_siswa">
+                </div>
+                <div class="form-group">
+                    <label>Penyakit Bawaan</label>
+                    <select id="penyakit_bawaan" required>
+                        <option value="Tidak Ada">Tidak Ada</option>
+                        <option value="Ada">Ada</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Keterangan Penyakit (Jika Ada)</label>
+                    <input type="text" id="ket_penyakit" placeholder="Kosongkan jika tidak ada">
+                </div>
+            </div>
+
+            <div class="section-title">3. Informasi Tempat Tinggal</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Tinggal Dengan</label>
+                    <select id="tinggal_dengan" required>
+                        <option value="">-- Pilih --</option>
+                        <option value="Orang Tua">Orang Tua</option>
+                        <option value="Nenek / Kakek">Nenek / Kakek</option>
+                        <option value="Om / Tante">Om / Tante</option>
+                        <option value="Lainnya">Lainnya...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Keterangan Tinggal (Bila Lainnya)</label>
+                    <input type="text" id="ket_tinggal" placeholder="Bila pilih lainnya, sebutkan di sini">
+                </div>
+                <div class="form-group full-width">
+                    <label>Alamat Tinggal Saat Ini</label>
+                    <textarea id="alamat_tinggal" placeholder="Nama jalan, Nomor rumah, RT/RW, Kelurahan, Kecamatan" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Nama Ketua RT Setempat</label>
+                    <input type="text" id="nama_rt" placeholder="Contoh: Bpk. H. Ahmad" required>
+                </div>
+                <div class="form-group">
+                    <label>No. Telp RT Setempat</label>
+                    <input type="tel" id="tlp_rt" placeholder="Contoh: 0813xxxxxxxx" required>
+                </div>
+            </div>
+
+            <div class="section-title">4. Data Orang Tua</div>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <h3 style="color:#2563eb; font-size:14px;">A. Data Ayah</h3>
+                </div>
+                <div class="form-group">
+                    <label>Status Ayah</label>
+                    <select id="status_ayah" required>
+                        <option value="Masih Ada">Masih Ada</option>
+                        <option value="Meninggal">Meninggal</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nama Ayah Kandung</label>
+                    <input type="text" id="nama_ayah" required>
+                </div>
+                <div class="form-group">
+                    <label>No. Telp / WhatsApp Ayah</label>
+                    <input type="tel" id="tlp_ayah" placeholder="Contoh: 0812xxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>Medsos Ayah (IG/FB)</label>
+                    <input type="text" id="medsos_ayah" placeholder="Bila ada">
+                </div>
+
+                <div class="form-group full-width" style="margin-top:10px;">
+                    <h3 style="color:#2563eb; font-size:14px;">B. Data Ibu</h3>
+                </div>
+                <div class="form-group">
+                    <label>Status Ibu</label>
+                    <select id="status_ibu" required>
+                        <option value="Masih Ada">Masih Ada</option>
+                        <option value="Meninggal">Meninggal</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nama Ibu Kandung</label>
+                    <input type="text" id="nama_ibu" required>
+                </div>
+                <div class="form-group">
+                    <label>No. Telp / WhatsApp Ibu</label>
+                    <input type="tel" id="tlp_ibu" placeholder="Contoh: 0812xxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>Medsos Ibu (IG/FB)</label>
+                    <input type="text" id="medsos_ibu" placeholder="Bila ada">
+                </div>
+                
+                <div class="form-group full-width">
+                    <label>Alamat Orang Tua (Isi jika beda dengan alamat siswa)</label>
+                    <textarea id="alamat_ortu" placeholder="Kosongkan jika sama dengan alamat siswa"></textarea>
+                </div>
+            </div>
+
+            <div class="section-title">5. Data Orang Tua Tiri / Wali (Bila Ada)</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nama Bapak/Ibu Tiri</label>
+                    <input type="text" id="nama_tiri" placeholder="Kosongkan bila tidak ada">
+                </div>
+                <div class="form-group">
+                    <label>No. Telp Bapak/Ibu Tiri</label>
+                    <input type="tel" id="tlp_tiri" placeholder="Kosongkan bila tidak ada">
+                </div>
+                <div class="form-group full-width">
+                    <label>Medsos Bapak/Ibu Tiri</label>
+                    <input type="text" id="medsos_tiri" placeholder="Kosongkan bila tidak ada">
+                </div>
+            </div>
+
+            <div class="section-title">6. Kontak Darurat & Atribut</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nama Saudara (Bisa Dihubungi)</label>
+                    <input type="text" id="nama_saudara" placeholder="Contoh: Paman Budi, Kak Siti" required>
+                </div>
+                <div class="form-group">
+                    <label>No. Telp Saudara</label>
+                    <input type="tel" id="tlp_saudara" placeholder="Nomor aktif" required>
+                </div>
+                <div class="form-group full-width">
+                    <label>Ukuran Baju Siswa</label>
+                    <select id="ukuran_baju" required>
+                        <option value="">-- Pilih Ukuran --</option>
+                        <option value="S">S (Small)</option>
+                        <option value="M">M (Medium)</option>
+                        <option value="L">L (Large)</option>
+                        <option value="XL">XL (Extra Large)</option>
+                        <option value="XXL">XXL</option>
+                        <option value="XXXL">XXXL</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="btn-container">
+                <a href="index.html" class="btn btn-back">Kembali ke Beranda</a>
+                <button type="submit" class="btn btn-submit">Kirim & Cetak Bukti</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="bukti-container">
+        <div class="bukti-header">
+            <img src="https://i.ibb.co.com/DDWWv2sn/unnamed-removebg-preview.png" alt="Logo Sekolah" style="width:70px;">
+            <div class="bukti-header-text">
+                <h2>BUKTI PENDAFTARAN ULANG SPMB</h2>
+                <h3>SMP NEGERI 6 PASAR KEMIS</h3>
+                <p style="font-size:12px; color:#666;">Kabupaten Tangerang, Banten</p>
+            </div>
+        </div>
+
+        <div class="nomor-registrasi">
+            NO. REGISTRASI: <span id="reg-number">REG-SMPN6-XXXXX</span>
+        </div>
+
+        <div class="section-title" style="color: #ef4444; border-bottom: 2px solid #ef4444;">PENTING: JADWAL VERIFIKASI FISIK</div>
+        <table class="table-bukti" style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; margin-top: 10px;">
+            <tr>
+                <td style="font-size: 15px; color: #b91c1c; font-weight: bold;">NOMOR ANTRIAN</td>
+                <td style="font-size: 15px; color: #b91c1c;">:</td>
+                <td id="b_no_antrian" style="font-size: 22px; color: #ef4444; font-weight: bold;">A-000</td>
+            </tr>
+            <tr>
+                <td style="font-size: 14px; color: #b91c1c; font-weight: bold;">JADWAL KEDATANGAN</td>
+                <td style="font-size: 14px; color: #b91c1c;">:</td>
+                <td id="b_jadwal_antrian" style="font-size: 14px; color: #111827; font-weight: bold;">Hari, Tanggal Bulan Tahun</td>
+            </tr>
+        </table>
+
+        <div class="section-title">A. Data Registrasi</div>
+        <table class="table-bukti">
+            <tr><td>Jalur Pendaftaran</td><td>:</td><td id="b_jalur"></td></tr>
+            <tr><td>Asal Sekolah SD</td><td>:</td><td id="b_asal_sd"></td></tr>
+        </table>
+
+        <div class="section-title">B. Biodata & Tempat Tinggal Siswa</div>
+        <table class="table-bukti">
+            <tr><td>Nama Lengkap Siswa</td><td>:</td><td id="b_nama"></td></tr>
+            <tr><td>Jenis Kelamin</td><td>:</td><td id="b_jk"></td></tr>
+            <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td id="b_ttl"></td></tr>
+            <tr><td>Berat / Tinggi Badan</td><td>:</td><td id="b_postur"></td></tr>
+            <tr><td>Cita-cita / Hobi</td><td>:</td><td id="b_hobi_cita"></td></tr>
+            <tr><td>Penyakit Bawaan</td><td>:</td><td id="b_penyakit"></td></tr>
+            <tr><td>Tinggal Dengan</td><td>:</td><td id="b_tinggal"></td></tr>
+            <tr><td>Alamat Tinggal Siswa</td><td>:</td><td id="b_alamat_siswa"></td></tr>
+            <tr><td>Nama / Telp RT</td><td>:</td><td id="b_rt"></td></tr>
+        </table>
+
+        <div class="section-title">C. Data Orang Tua & Kontak</div>
+        <table class="table-bukti">
+            <tr><td>Nama Ayah (Status)</td><td>:</td><td id="b_ayah"></td></tr>
+            <tr><td>Telp / Medsos Ayah</td><td>:</td><td id="b_kontak_ayah"></td></tr>
+            <tr><td>Nama Ibu (Status)</td><td>:</td><td id="b_ibu"></td></tr>
+            <tr><td>Telp / Medsos Ibu</td><td>:</td><td id="b_kontak_ibu"></td></tr>
+            <tr><td>Nama Bapak/Ibu Tiri</td><td>:</td><td id="b_tiri"></td></tr>
+            <tr><td>Alamat Orang Tua</td><td>:</td><td id="b_alamat_ortu"></td></tr>
+            <tr><td>Kontak Darurat (Saudara)</td><td>:</td><td id="b_saudara"></td></tr>
+            <tr><td>Ukuran Baju Siswa</td><td>:</td><td id="b_baju" style="font-weight:bold;"></td></tr>
+        </table>
+
+        <p style="font-size:11px; color:#555; font-style:italic; margin-top:20px; text-align:center;">
+            *Simpan bukti pendaftaran ini dengan baik. Bawa lembaran fisik saat verifikasi berkas di sekolah.
+        </p>
+
+        <div style="display:flex; gap:10px;">
+            <button onclick="window.print()" class="btn btn-print">Cetak Dokumen / Simpan PDF</button>
+            <button onclick="location.reload()" class="btn btn-back" style="margin-top:20px;">Isi Form Baru</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyC6TJF4f1x7POucn5ZfxW33MHd2aEmqE5c",
+            authDomain: "spmbsmpn6.firebaseapp.com",
+            projectId: "spmbsmpn6",
+            storageBucket: "spmbsmpn6.firebasestorage.app",
+            messagingSenderId: "787121945435",
+            appId: "1:787121945435:web:689fe110b490f029e8787e",
+            measurementId: "G-Y9D1M0KNVK"
+        };
+
+        // Inisialisasi Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // ==========================================
+        // FITUR TUTUP DAFTAR ULANG
+        // ==========================================
+        db.collection("sistem").doc("pengaturan").onSnapshot((doc) => {
+            if (doc.exists && doc.data().pendaftaran_buka === false) {
+                alert("Daftar ulang ditutup harap hubungi panitia SPMB");
+                
+                // Kunci penuh antarmuka
+                document.getElementById("form-container").innerHTML = `
+                    <div style="text-align:center; padding: 50px 10px;">
+                        <img src="https://i.ibb.co.com/DDWWv2sn/unnamed-removebg-preview.png" style="width:80px; margin-bottom:20px;">
+                        <h2 style="color:#ef4444; font-size:22px; font-weight:bold;">Pendaftaran Ditutup</h2>
+                        <p style="color:#475569; margin-top:15px; font-size:15px; line-height:1.6;">
+                            Mohon maaf, proses isi formulir daftar ulang daring sudah dinonaktifkan.<br>
+                            <strong>Silakan hubungi pihak Panitia SPMB SMPN 6 Pasar Kemis.</strong>
+                        </p>
+                        <a href="index.html" class="btn btn-back" style="display:inline-block; margin-top:25px; width:auto; padding:10px 30px;">Kembali</a>
+                    </div>
+                `;
+            }
+        });
+
+        // ==========================================
+        // FITUR CEK NISN (UDAH DIPERBAIKI BRO)
+        // ==========================================
+        async function cekDataSiswa() {
+            const inputNisn = document.getElementById("input_cek_nisn").value.trim();
+            if (!inputNisn) {
+                alert("Tolong masukkan NISN siswa terlebih dahulu!");
+                return;
+            }
+
+            const btnCek = document.getElementById("btn-cek-nisn");
+            const textAwal = btnCek.innerText;
+            btnCek.innerText = "Mencari Data...";
+            btnCek.disabled = true;
+
+            try {
+                // Cari data di collection 'semua_siswa' berdasarkan NISN
+                const snapshot = await db.collection("semua_siswa").where("nisn", "==", inputNisn).get();
+                
+                if (!snapshot.empty) {
+                    alert("Data ditemukan! Formulir akan diisi secara otomatis.");
+                    
+                    // Ambil data pertama yang cocok
+                    const dataSiswa = snapshot.docs[0].data();
+                    
+                    // MAPPING SUPER AMAN: Nyari segala kemungkinan nama field di Firestore lu bro
+                    const namaOtomatis = dataSiswa.nama || dataSiswa.nama_siswa || dataSiswa.nama_murid || dataSiswa.nama_lengkap || "";
+                    const sekolahOtomatis = dataSiswa.asal_sd || dataSiswa.sekolah_asal || dataSiswa.asal_sekolah || "";
+                    
+                    // Isi form otomatis berdasarkan input ID di HTML
+                    document.getElementById("nisn").value = dataSiswa.nisn || inputNisn;
+                    document.getElementById("nama_siswa").value = namaOtomatis; 
+                    document.getElementById("asal_sd").value = sekolahOtomatis;
+                    
+                    // Tampilkan form, sembunyikan container cek NISN
+                    lanjutManual();
+                } else {
+                    alert("Data tidak ditemukan di sistem! Silakan isi formulir secara manual.");
+                    // Kalau gak ketemu, tetep buka form untuk diisi manual
+                    lanjutManual();
+                }
+            } catch (error) {
+                console.error("Error mencari NISN: ", error);
+                alert("Terjadi kesalahan saat mencari data. Silakan isi form secara manual.");
+                lanjutManual();
+            } finally {
+                btnCek.innerText = textAwal;
+                btnCek.disabled = false;
+            }
+        }
+
+        // Fungsi buka form utama
+        function lanjutManual() {
+            document.getElementById("cek-nisn-container").style.display = "none";
+            document.getElementById("form-pendaftaran").style.display = "block";
+        }
+
+
+        // ==========================================
+        // PROSES SUBMIT & CETAK
+        // ==========================================
+        async function prosesPendaftaran(event) {
+            event.preventDefault();
+
+            const submitBtn = document.querySelector('.btn-submit');
+            submitBtn.innerText = "Mengirim Data...";
+            submitBtn.disabled = true;
+
+            const randomId = Math.floor(10000 + Math.random() * 90000);
+            const noRegistrasi = 'REG-SMPN6-' + randomId;
+
+            // Section 1
+            const jalur = document.getElementById('jalur').value;
+            const asal_sd = document.getElementById('asal_sd').value;
+
+            // Section 2
+            const nama_siswa = document.getElementById('nama_siswa').value;
+            const jk = document.getElementById('jk').value;
+            const no_kk = document.getElementById('no_kk').value;
+            const nisn = document.getElementById('nisn').value;
+            const nik_siswa = document.getElementById('nik_siswa').value;
+            const tempat_lahir = document.getElementById('tempat_lahir').value;
+            const tgl_lahir = document.getElementById('tanggal_lahir').value;
+            const opsiTgl = { year: 'numeric', month: 'long', day: 'numeric' };
+            const tglFormatted = new Date(tgl_lahir).toLocaleDateString('id-ID', opsiTgl);
+            const ttl_gabung = tempat_lahir + ", " + tglFormatted;
+            
+            const berat = document.getElementById('berat').value;
+            const tinggi = document.getElementById('tinggi').value;
+            const cita_cita = document.getElementById('cita_cita').value;
+            const hobi = document.getElementById('hobi').value;
+            const no_tlp_siswa = document.getElementById('no_tlp_siswa').value || "-";
+            const medsos_siswa = document.getElementById('medsos_siswa').value || "-";
+            const penyakit_bawaan = document.getElementById('penyakit_bawaan').value;
+            const ket_penyakit = document.getElementById('ket_penyakit').value || "-";
+
+            // Section 3
+            const tinggal_dengan = document.getElementById('tinggal_dengan').value;
+            const ket_tinggal = document.getElementById('ket_tinggal').value || "-";
+            const alamat_tinggal = document.getElementById('alamat_tinggal').value;
+            const nama_rt = document.getElementById('nama_rt').value;
+            const tlp_rt = document.getElementById('tlp_rt').value;
+
+            // Section 4
+            const status_ayah = document.getElementById('status_ayah').value;
+            const nama_ayah = document.getElementById('nama_ayah').value;
+            const tlp_ayah = document.getElementById('tlp_ayah').value || "-";
+            const medsos_ayah = document.getElementById('medsos_ayah').value || "-";
+
+            const status_ibu = document.getElementById('status_ibu').value;
+            const nama_ibu = document.getElementById('nama_ibu').value;
+            const tlp_ibu = document.getElementById('tlp_ibu').value || "-";
+            const medsos_ibu = document.getElementById('medsos_ibu').value || "-";
+            const alamat_ortu = document.getElementById('alamat_ortu').value || alamat_tinggal;
+
+            // Section 5
+            const nama_tiri = document.getElementById('nama_tiri').value || "-";
+            const tlp_tiri = document.getElementById('tlp_tiri').value || "-";
+            const medsos_tiri = document.getElementById('medsos_tiri').value || "-";
+
+            // Section 6
+            const nama_saudara = document.getElementById('nama_saudara').value;
+            const tlp_saudara = document.getElementById('tlp_saudara').value;
+            const ukuran_baju = document.getElementById('ukuran_baju').value;
+
+            try {
+                // Kalkulasi Kuota Antrian
+                const snapshot = await db.collection("pendaftar").get();
+                let totalPendaftarTerdaftar = snapshot.size;
+
+                let kuotaPerHari = 150;
+                let hariTanggalBulanTahun = "";
+                let noAntrianHariIni = 0;
+
+                if (totalPendaftarTerdaftar < kuotaPerHari) {
+                    hariTanggalBulanTahun = "Jumat, 3 Juli 2026";
+                    noAntrianHariIni = totalPendaftarTerdaftar + 1;
+                } else if (totalPendaftarTerdaftar < (kuotaPerHari * 2)) {
+                    hariTanggalBulanTahun = "Sabtu, 4 Juli 2026";
+                    noAntrianHariIni = (totalPendaftarTerdaftar - kuotaPerHari) + 1;
+                } else if (totalPendaftarTerdaftar < (kuotaPerHari * 3)) {
+                    hariTanggalBulanTahun = "Minggu, 5 Juli 2026";
+                    noAntrianHariIni = (totalPendaftarTerdaftar - (kuotaPerHari * 2)) + 1;
+                } else {
+                    hariTanggalBulanTahun = "Senin, 6 Juli 2026 (Kuota Tambahan)";
+                    noAntrianHariIni = (totalPendaftarTerdaftar - (kuotaPerHari * 3)) + 1;
+                }
+
+                await db.collection("pendaftar").doc(noRegistrasi).set({
+                    nomor_registrasi: noRegistrasi,
+                    jalur_pendaftaran: jalur,
+                    asal_sd: asal_sd,
+                    no_antrian: noAntrianHariIni,
+                    jadwal_verifikasi: hariTanggalBulanTahun,
+                    
+                    data_siswa: {
+                        nama: nama_siswa,
+                        jk: jk,
+                        no_kk: no_kk,
+                        nisn: nisn,
+                        nik: nik_siswa,
+                        ttl: ttl_gabung,
+                        bb: berat,
+                        tb: tinggi,
+                        cita_cita: cita_cita,
+                        hobi: hobi,
+                        tlp: no_tlp_siswa,
+                        medsos: medsos_siswa,
+                        penyakit: penyakit_bawaan,
+                        ket_penyakit: ket_penyakit
+                    },
+                    data_tinggal: {
+                        status_tinggal: tinggal_dengan,
+                        keterangan_tinggal: ket_tinggal,
+                        alamat: alamat_tinggal,
+                        nama_rt: nama_rt,
+                        tlp_rt: tlp_rt
+                    },
+                    data_ayah: { status: status_ayah, nama: nama_ayah, tlp: tlp_ayah, medsos: medsos_ayah },
+                    data_ibu: { status: status_ibu, nama: nama_ibu, tlp: tlp_ibu, medsos: medsos_ibu },
+                    data_tiri: { nama: nama_tiri, tlp: tlp_tiri, medsos: medsos_tiri },
+                    alamat_ortu: alamat_ortu,
+                    data_darurat: { nama_saudara: nama_saudara, tlp_saudara: tlp_saudara },
+                    ukuran_baju: ukuran_baju
+                });
+
+                // ==========================================
+                // LENGKAPI BAGIAN YANG KEPOTONG DI SINI
+                // ==========================================
+                
+                // MEMASUKKAN DATA KE TAMPILAN BUKTI CETAK
+                document.getElementById('reg-number').innerText = noRegistrasi;
+                document.getElementById('b_no_antrian').innerText = 'A-' + noAntrianHariIni;
+                document.getElementById('b_jadwal_antrian').innerText = hariTanggalBulanTahun;
+                
+                document.getElementById('b_jalur').innerText = jalur;
+                document.getElementById('b_asal_sd').innerText = asal_sd;
+                document.getElementById('b_nama').innerText = nama_siswa;
+                document.getElementById('b_jk').innerText = jk;
+                document.getElementById('b_ttl').innerText = ttl_gabung;
+                document.getElementById('b_postur').innerText = berat + " kg / " + tinggi + " cm";
+                document.getElementById('b_hobi_cita').innerText = hobi + " / " + cita_cita;
+                document.getElementById('b_penyakit').innerText = penyakit_bawaan + " (" + ket_penyakit + ")";
+                document.getElementById('b_tinggal').innerText = tinggal_dengan + " (" + ket_tinggal + ")";
+                document.getElementById('b_alamat_siswa').innerText = alamat_tinggal + " (RT: " + nama_rt + ", Telp: " + tlp_rt + ")";
+                document.getElementById('b_ayah').innerText = nama_ayah + " (" + status_ayah + ")";
+                document.getElementById('b_kontak_ayah').innerText = tlp_ayah + " / " + medsos_ayah;
+                document.getElementById('b_ibu').innerText = nama_ibu + " (" + status_ibu + ")";
+                document.getElementById('b_kontak_ibu').innerText = tlp_ibu + " / " + medsos_ibu;
+                document.getElementById('b_tiri').innerText = nama_tiri;
+                document.getElementById('b_alamat_ortu').innerText = alamat_ortu;
+                document.getElementById('b_saudara').innerText = nama_saudara + " (" + tlp_saudara + ")";
+                document.getElementById('b_baju').innerText = ukuran_baju;
+
+                // Sembunyikan form dan tampilkan bukti pendaftaran
+                document.getElementById('form-container').style.display = 'none';
+                document.getElementById('bukti-container').style.display = 'block';
+
+            } catch (error) {
+                console.error("Error saat menyimpan data: ", error);
+                alert("Terjadi kesalahan saat menyimpan data! Silakan coba lagi.");
+                submitBtn.innerText = "Kirim & Cetak Bukti";
+                submitBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
