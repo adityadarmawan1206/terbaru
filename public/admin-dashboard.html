@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin SPMB | SMPN 6 Pasar Kemis</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f0f2f5; color: #333; padding: 30px 20px; }
+        .container { max-width: 1300px; margin: 0 auto; }
+        
+        /* Header */
+        .admin-header {
+            background: #111827; color: white; padding: 25px 30px;
+            border-radius: 16px; display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .header-left h1 { font-size: 22px; }
+        .header-left p { color: #9ca3af; font-size: 13px; }
+
+        /* Sakelar Buka/Tutup Pendaftaran */
+        .status-sistem { display: flex; align-items: center; gap: 15px; background: #1f2937; padding: 10px 20px; border-radius: 12px; }
+        .status-sistem span { font-size: 14px; font-weight: 600; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #10b981; }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* Grid Atas: Statistik & Grafik */
+        .top-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 25px; margin-bottom: 30px; }
+        .card { background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .card h3 { font-size: 16px; color: #4b5563; margin-bottom: 15px; border-bottom: 1px solid #f3f4f6; padding-bottom: 10px; }
+        
+        /* Grafik Container */
+        .chart-container { position: relative; height: 220px; width: 100%; }
+
+        /* Info Ringkas */
+        .stat-box { display: flex; justify-content: space-between; padding: 12px; background: #f9fafb; border-radius: 8px; margin-bottom: 10px; font-size: 14px; }
+        .stat-box span:last-child { font-weight: bold; color: #2a5298; }
+
+        /* Kontrol Tabel & Tombol Download */
+        .table-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 15px; }
+        .btn-download { background: #10b981; color: white; border: none; padding: 12px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn-download:hover { background: #059669; }
+        .search-box { padding: 12px 15px; border-radius: 10px; border: 1px solid #d1d5db; width: 350px; outline: none; }
+
+        /* Tabel Data */
+        .table-responsive { background: white; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+        th { background: #f9fafb; color: #4b5563; padding: 16px; font-weight: 600; border-bottom: 2px solid #e5e7eb; }
+        td { padding: 16px; border-bottom: 1px solid #e5e7eb; color: #1f2937; }
+        tr:hover { background: #f8fafc; }
+
+        /* Checkbox Kustom buat Daftar Ulang */
+        .checkbox-verify { width: 18px; height: 18px; cursor: pointer; accent-color: #2a5298; }
+        .status-badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+        .status-true { background: #d1fae5; color: #065f46; }
+        .status-false { background: #fee2e2; color: #991b1b; }
+
+        @media (max-width: 992px) { .top-grid { grid-template-columns: 1fr; } .table-actions { flex-direction: column; align-items: stretch; } .search-box { width: 100%; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="admin-header">
+            <div class="header-left">
+                <h1>Dashboard Administrator SPMB</h1>
+                <p>SMP Negeri 6 Pasar Kemis | Kendali Sistem & Verifikasi Data</p>
+            </div>
+            <div class="status-sistem">
+                <span id="text-status-sistem">Pendaftaran: MEMUAT...</span>
+                <label class="switch">
+                    <input type="checkbox" id="switch-pendaftaran" onchange="ubahStatusSistem(this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="top-grid">
+            <div class="card">
+                <h3>Grafik Berdasarkan Jalur Pendaftaran</h3>
+                <div class="chart-container">
+                    <canvas id="jalurChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Ringkasan Validasi</h3>
+                <div class="stat-box"><span>Total Pendaftar Masuk</span><span id="stat-total">0</span></div>
+                <div class="stat-box"><span>Sudah Daftar Ulang (Valid)</span><span id="stat-valid" style="color: #10b981 !important;">0</span></div>
+                <div class="stat-box"><span>Belum Daftar Ulang</span><span id="stat-belum" style="color: #ef4444 !important;">0</span></div>
+            </div>
+        </div>
+
+        <div class="table-actions">
+            <input type="text" id="search-admin" class="search-box" onkeyup="cariSiswaAdmin()" placeholder="Cari Nama, No. Reg, atau Asal Sekolah...">
+            <button class="btn-download" onclick="exportDataKeCSV()">
+                💾 Download Rekapitulasi (CSV / Excel)
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table id="table-admin">
+                <thead>
+                    <tr>
+                        <th style="width: 5%">No</th>
+                        <th style="width: 15%">No. Registrasi</th>
+                        <th style="width: 25%">Nama Lengkap</th>
+                        <th style="width: 15%">Jalur</th>
+                        <th style="width: 18%">Asal Sekolah</th>
+                        <th style="width: 12%">Status</th>
+                        <th style="width: 10%; text-align: center;">Centang Valid</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-admin">
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 30px; color: #888;">Sedang menghubungkan ke satelit Firestore...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // CONFIG FIREBASE RESMI LU BRO
+        const firebaseConfig = {
+            apiKey: "AIzaSyC6TJF4f1x7POucn5ZfxW33MHd2aEmqE5c",
+            authDomain: "spmbsmpn6.firebaseapp.com",
+            projectId: "spmbsmpn6",
+            storageBucket: "spmbsmpn6.firebasestorage.app",
+            messagingSenderId: "787121945435",
+            appId: "1:787121945435:web:689fe110b490f029e8787e",
+            measurementId: "G-Y9D1M0KNVK"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let dataSiswaAdmin = [];
+        let chartInstance = null;
+
+        // 1. DENGAR STATUS BUKA/TUTUP PENDAFTARAN SECARA REAL-TIME
+        db.collection("sistem").doc("pengaturan").onSnapshot((doc) => {
+            const statusTxt = document.getElementById("text-status-sistem");
+            const toggle = document.getElementById("switch-pendaftaran");
+            
+            if (doc.exists && doc.data().pendaftaran_buka === true) {
+                statusTxt.innerText = "Pendaftaran: DIBUKA 🟢";
+                toggle.checked = true;
+            } else {
+                statusTxt.innerText = "Pendaftaran: DITUTUP 🔴";
+                toggle.checked = false;
+            }
+        });
+
+        // KONTROL UBAH STATUS SISTEM (BUKA/TUTUP)
+        function ubahStatusSistem(isBuka) {
+            db.collection("sistem").doc("pengaturan").set({
+                pendaftaran_buka: isBuka
+            }, { merge: true }).then(() => {
+                alert("Status pendaftaran berhasil diubah!");
+            }).catch(err => alert("Gagal ubah status: " + err));
+        }
+
+        // 2. DENGAR DATA SISWA & UPDATE GRAFIK + TABEL SECARA REAL-TIME
+        db.collection("pendaftar").orderBy("waktu_pendaftaran", "desc").onSnapshot((snapshot) => {
+            const tbody = document.getElementById("tbody-admin");
+            tbody.innerHTML = "";
+            dataSiswaAdmin = [];
+
+            let total = snapshot.size;
+            let valid = 0;
+            let belum = 0;
+
+            let hitungJalur = { "Zonasi / Domisili": 0, "Afirmasi": 0, "Prestasi": 0, "Mutasi": 0 };
+
+            if (snapshot.empty) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px;">Belum ada data pendaftar.</td></tr>`;
+                updateDashboardStats(0, 0, 0);
+                renderGrafik(hitungJalur);
+                return;
+            }
+
+            let nomor = 1;
+            snapshot.forEach((doc) => {
+                const siswa = doc.data();
+                siswa.id = doc.id; 
+                dataSiswaAdmin.push(siswa);
+
+                if (siswa.status_daftar_ulang === true) valid++; else belum++;
+
+                if (hitungJalur[siswa.jalur_pendaftaran] !== undefined) {
+                    hitungJalur[siswa.jalur_pendaftaran]++;
+                }
+
+                let txtStatus = siswa.status_daftar_ulang ? "Terverifikasi" : "Belum Valid";
+                let classStatus = siswa.status_daftar_ulang ? "status-true" : "status-false";
+                let isChecked = siswa.status_daftar_ulang ? "checked" : "";
+
+                const row = `
+                    <tr>
+                        <td>${nomor++}</td>
+                        <td style="font-weight:600; color:#2a5298;">${siswa.nomor_registrasi || '-'}</td>
+                        <td style="text-transform:uppercase; font-weight:600;">${siswa.nama_siswa || '-'}</td>
+                        <td>${siswa.jalur_pendaftaran || '-'}</td>
+                        <td>${siswa.asal_sd || '-'}</td>
+                        <td><span class="status-badge ${classStatus}">${txtStatus}</span></td>
+                        <td style="text-align:center;">
+                            <input type="checkbox" class="checkbox-verify" ${isChecked} onchange="toggleCentangDaftarUlang('${siswa.id}', this.checked)">
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+
+            updateDashboardStats(total, valid, belum);
+            renderGrafik(hitungJalur);
+        });
+
+        function updateDashboardStats(total, valid, belum) {
+            document.getElementById("stat-total").innerText = total;
+            document.getElementById("stat-valid").innerText = valid;
+            document.getElementById("stat-belum").innerText = belum;
+        }
+
+        function toggleCentangDaftarUlang(docId, isChecked) {
+            db.collection("pendaftar").doc(docId).update({
+                status_daftar_ulang: isChecked
+            }).catch(err => {
+                alert("Gagal merubah status verifikasi: " + err);
+            });
+        }
+
+        // FIXED: getContext diubah dari '2m' ke '2d' agar Chart tidak crash
+        function renderGrafik(dataJalur) {
+            const ctx = document.getElementById('jalurChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy(); 
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Zonasi/Domisili', 'Afirmasi', 'Prestasi', 'Mutasi'],
+                    datasets: [{
+                        label: 'Jumlah Siswa',
+                        data: [dataJalur['Zonasi / Domisili'] || 0, dataJalur['Afirmasi'] || 0, dataJalur['Prestasi'] || 0, dataJalur['Mutasi'] || 0],
+                        backgroundColor: ['#3b82f6', '#ef4444', '#10b981', '#f59e0b'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function exportDataKeCSV() {
+            if (dataSiswaAdmin.length === 0) {
+                alert("Tidak ada data siswa yang bisa di-download!");
+                return;
+            }
+
+            let csvContent = "No Registrasi,Nama Siswa,NISN,NIK,Jenis Kelamin,Jalur Pendaftaran,Asal SD,No WhatsApp,Status Daftar Ulang\n";
+
+            dataSiswaAdmin.forEach(s => {
+                let status = s.status_daftar_ulang ? "SUDAH DAFTAR ULANG" : "BELUM VERIFIKASI";
+                let row = `"${s.nomor_registrasi || ''}","${s.nama_siswa || ''}","${s.nisn || ''}","${s.nik_siswa || ''}","${s.jenis_kelamin || ''}","${s.jalur_pendaftaran || ''}","${s.asal_sd || ''}","${s.nomor_whatsapp || ''}","${status}"`;
+                csvContent += row + "\n";
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", "REKAP_DAFTAR_ULANG_SMPN6.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function cariSiswaAdmin() {
+            let input = document.getElementById("search-admin").value.toUpperCase();
+            let tr = document.getElementById("table-admin").getElementsByTagName("tr");
+
+            for (let i = 1; i < tr.length; i++) {
+                let tdReg = tr[i].getElementsByTagName("td")[1];
+                let tdNama = tr[i].getElementsByTagName("td")[2];
+                let tdSD = tr[i].getElementsByTagName("td")[4];
+                
+                if (tdReg || tdNama || tdSD) {
+                    let txtReg = tdReg.textContent || tdReg.innerText;
+                    let txtNama = tdNama.textContent || tdNama.innerText;
+                    let txtSD = tdSD.textContent || tdSD.innerText;
+                    
+                    if (txtReg.toUpperCase().indexOf(input) > -1 || txtNama.toUpperCase().indexOf(input) > -1 || txtSD.toUpperCase().indexOf(input) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const firebaseConfigAuth = {
+            apiKey: "AIzaSyC6TJF4f1x7POucn5ZfxW33MHd2aEmqE5c",
+            authDomain: "spmbsmpn6.firebaseapp.com",
+            projectId: "spmbsmpn6",
+            storageBucket: "spmbsmpn6.firebasestorage.app",
+            messagingSenderId: "787121945435",
+            appId: "1:787121945435:web:689fe110b490f029e8787e",
+            measurementId: "G-Y9D1M0KNVK"
+        };
+
+        const appAuth = initializeApp(firebaseConfigAuth);
+        const auth = getAuth(appAuth);
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                alert("Akses ditolak! Silakan login terlebih dahulu bro.");
+                window.location.href = "login.html";
+            }
+        });
+    </script>
+</body>
+</html>
